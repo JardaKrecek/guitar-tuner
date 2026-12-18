@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guitar tuner</title>
+<meta name="description" content="Chromatic guitar tuner that listens to the microphone, detects which string you played and shows how many cents sharp or flat you are.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#111,#eceef1);--mute:light-dark(#6a6d73,#8b8f96);--line:light-dark(#c9cbcf,#2c2e33);--card:light-dark(#f6f6f7,#1d1f22);--acc:#ff4f00;--ok:#1f9d55}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-size:28px;line-height:1.05;margin:0;font-weight:700}
+.status{font-size:14px;color:var(--mute)}
+.status b{color:var(--ink);font-weight:500}
+</style>
+<main>
+<header>
+  <h1>Guitar tuner</h1>
+  <div class="status" id="status">Microphone off</div>
+</header>
+
+<style>
+.readout{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;margin:28px 0 8px}
+.note{font-size:clamp(84px,24vw,148px);line-height:.9;font-weight:700;text-align:center;letter-spacing:-.03em}
+.note sub{font-size:.28em;font-weight:500;color:var(--mute);vertical-align:baseline;letter-spacing:0}
+.side{font-size:15px;color:var(--mute)}
+.side.r{text-align:right}
+.side strong{display:block;font-size:26px;color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.hint{text-align:center;font-size:18px;font-weight:500;min-height:28px;margin:6px 0 18px}
+.hint.ok{color:var(--ok)}
+.hint.flat,.hint.sharp{color:var(--acc)}
+.scale{position:relative;height:96px;border-top:2px solid var(--ink);margin:0 4px}
+.tick{position:absolute;top:0;width:1px;background:var(--ink);transform:translateX(-50%)}
+.tick span{position:absolute;top:30px;left:50%;transform:translateX(-50%);font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.zone{position:absolute;top:0;height:22px;left:47%;width:6%;background:color-mix(in srgb,var(--ok) 25%,transparent)}
+.needle{position:absolute;top:-14px;left:50%;width:4px;height:58px;margin-left:-2px;background:var(--acc);border-radius:2px;transition:left .12s linear,background .2s;opacity:.25}
+.needle.live{opacity:1}
+.needle.ok{background:var(--ok)}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin:-28px 0 0}
+</style>
+<section aria-live="polite">
+  <div class="readout">
+    <div class="side">Heard<strong id="freq">– Hz</strong></div>
+    <div class="note" id="note">–</div>
+    <div class="side r">Off by<strong id="cents">–</strong></div>
+  </div>
+  <div class="hint" id="hint">Tap start, then pluck one string</div>
+  <div class="scale" id="scale">
+    <div class="zone"></div>
+    <div class="needle" id="needle"></div>
+  </div>
+  <div class="ends"><span>Flat – tighten</span><span>Sharp – loosen</span></div>
+</section>
+
+<style>
+.strings{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:34px 0 10px}
+.str{min-height:64px;border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 2px;position:relative}
+.str b{font-size:22px;font-weight:700;line-height:1}
+.str small{font-size:12px;color:var(--mute)}
+.str.on{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.str.done::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.str:focus-visible,.go:focus-visible,select:focus-visible,.mini:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mode{font-size:14px;color:var(--mute);text-align:center;min-height:22px}
+.go{display:block;width:100%;min-height:56px;margin:18px 0 8px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-size:18px;font-weight:500;cursor:pointer}
+.go.stop{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+</style>
+<section>
+  <div class="strings" id="strings"></div>
+  <div class="mode" id="mode">Auto: detects the string you pluck. Tap a string to lock onto it.</div>
+  <button class="go" id="go" type="button">Start listening</button>
+</section>
+
+<style>
+.settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.settings label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+select{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 10px}
+.ref{display:flex;align-items:center;gap:8px}
+.ref output{flex:1;text-align:center;font-size:18px;font-weight:500;font-variant-numeric:tabular-nums}
+.mini{width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:20px;cursor:pointer}
+.err{display:none;margin-top:18px;padding:14px;border-left:4px solid var(--acc);background:var(--card);font-size:15px}
+.err.show{display:block}
+.foot{margin-top:24px;font-size:13px;color:var(--mute)}
+@media(max-width:420px){.settings{grid-template-columns:1fr}}
+</style>
+<section>
+  <div class="settings">
+    <div>
+      <label for="tuning">Tuning</label>
+      <select id="tuning"></select>
+    </div>
+    <div>
+      <label>Reference pitch A4</label>
+      <div class="ref">
+        <button class="mini" id="refDn" type="button" aria-label="Lower reference">−</button>
+        <output id="ref">440 Hz</output>
+        <button class="mini" id="refUp" type="button" aria-label="Raise reference">+</button>
+      </div>
+    </div>
+  </div>
+  <div class="err" id="err"></div>
+  <p class="foot">Green zone is ±5 cents; hold within ±3 cents for half a second and the string gets a green dot. Works best close to the guitar in a quiet room. Audio is processed on your device only.</p>
+</section>
+</main>
+
+<script>
+{
+const TUNINGS = {
+  "Standard (E A D G B E)": ["E2","A2","D3","G3","B3","E4"],
+  "Drop D (D A D G B E)": ["D2","A2","D3","G3","B3","E4"],
+  "Half step down (Eb)": ["D#2","G#2","C#3","F#3","A#3","D#4"],
+  "Open G (D G D G B D)": ["D2","G2","D3","G3","B3","D4"],
+  "DADGAD": ["D2","A2","D3","G3","A3","D4"],
+  "Open D (D A D F# A D)": ["D2","A2","D3","F#3","A3","D4"]
+};
+const NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const FLATS = {"C#":"D♭","D#":"E♭","F#":"F♯","G#":"A♭","A#":"B♭"};
+const $ = id => document.getElementById(id);
+const pretty = n => n.replace("#","♯");
+
+let a4 = 440, tuning = Object.keys(TUNINGS)[0], locked = -1;
+let ctx, analyser, stream, buf, raf, running = false;
+let history = [], okSince = 0, lastHeard = 0;
+const done = new Set();
+
+try { const s = JSON.parse(localStorage.getItem("tuner") || "{}");
+  if (s.a4 >= 415 && s.a4 <= 466) a4 = s.a4;
+  if (TUNINGS[s.tuning]) tuning = s.tuning; } catch {}
+const save = () => { try { localStorage.setItem("tuner", JSON.stringify({a4, tuning})); } catch {} };
+
+const midiOf = n => { const m = n.match(/^([A-G]#?)(\d)$/); return NAMES.indexOf(m[1]) + 12 * (+m[2] + 1); };
+const freqOf = midi => a4 * 2 ** ((midi - 69) / 12);
+
+/* scale ticks */
+const scale = $("scale");
+[-50,-40,-30,-20,-10,0,10,20,30,40,50].forEach(c => {
+  const t = document.createElement("div");
+  t.className = "tick";
+  t.style.left = (50 + c) + "%";
+  t.style.height = c === 0 ? "26px" : c % 50 === 0 ? "20px" : "12px";
+  if (c % 25 === 0 || c % 10 === 0 && Math.abs(c) !== 10 && Math.abs(c) !== 30) t.innerHTML = `<span>${c > 0 ? "+" + c : c}</span>`;
+  scale.appendChild(t);
+});
+
+/* tuning select + strings */
+$("tuning").innerHTML = Object.keys(TUNINGS).map(k => `<option${k === tuning ? " selected" : ""}>${k}</option>`).join("");
+function drawStrings() {
+  const notes = TUNINGS[tuning];
+  $("strings").innerHTML = notes.map((n, i) => {
+    const name = n.slice(0, -1);
+    return `<button class="str${locked === i ? " on" : ""}${done.has(i) ? " done" : ""}" type="button" data-i="${i}" aria-pressed="${locked === i}" aria-label="String ${6 - i}, ${name}">
+      <b>${pretty(name)}</b><small>${freqOf(midiOf(n)).toFixed(1)}</small></button>`;
+  }).join("");
+  $("mode").textContent = locked < 0
+    ? "Auto: detects the string you pluck. Tap a string to lock onto it."
+    : `Locked to string ${6 - locked} (${pretty(notes[locked])}). Tap it again for auto.`;
+}
+$("strings").addEventListener("click", e => {
+  const b = e.target.closest(".str"); if (!b) return;
+  const i = +b.dataset.i; locked = locked === i ? -1 : i; drawStrings();
+});
+$("tuning").addEventListener("change", e => { tuning = e.target.value; locked = -1; done.clear(); save(); drawStrings(); });
+const setRef = d => { a4 = Math.min(466, Math.max(415, a4 + d)); $("ref").textContent = a4 + " Hz"; done.clear(); save(); drawStrings(); };
+$("refDn").addEventListener("click", () => setRef(-1));
+$("refUp").addEventListener("click", () => setRef(1));
+$("ref").textContent = a4 + " Hz";
+drawStrings();
+
+/* YIN pitch detection */
+function yin(x, sr) {
+  const half = x.length >> 1, minTau = Math.floor(sr / 1100), maxTau = Math.min(half, Math.ceil(sr / 65));
+  let rms = 0; for (let i = 0; i < x.length; i++) rms += x[i] * x[i];
+  rms = Math.sqrt(rms / x.length);
+  if (rms < 0.008) return { f: 0, rms };
+  const d = new Float32Array(maxTau + 1);
+  for (let tau = 1; tau <= maxTau; tau++) {
+    let s = 0;
+    for (let i = 0; i < half; i++) { const v = x[i] - x[i + tau]; s += v * v; }
+    d[tau] = s;
+  }
+  let run = 0; d[0] = 1;
+  for (let tau = 1; tau <= maxTau; tau++) { run += d[tau]; d[tau] = run ? d[tau] * tau / run : 1; }
+  let tau = -1;
+  for (let t = minTau; t < maxTau; t++) {
+    if (d[t] < 0.12) { while (t + 1 < maxTau && d[t + 1] < d[t]) t++; tau = t; break; }
+  }
+  if (tau < 0) return { f: 0, rms };
+  const a = d[tau - 1], b = d[tau], c = d[tau + 1];
+  const shift = (a - 2 * b + c) ? (a - c) / (2 * (a - 2 * b + c)) : 0;
+  return { f: sr / (tau + shift), rms, conf: 1 - b };
+}
+
+const median = arr => { const s = [...arr].sort((p, q) => p - q); return s[s.length >> 1]; };
+
+function pickTarget(f) {
+  const notes = TUNINGS[tuning];
+  if (locked >= 0) return locked;
+  let best = 0, bestAbs = Infinity;
+  notes.forEach((n, i) => {
+    const c = Math.abs(1200 * Math.log2(f / freqOf(midiOf(n))));
+    if (c < bestAbs) { bestAbs = c; best = i; }
+  });
+  return bestAbs < 400 ? best : -1;
+}
+
+function show(f) {
+  const now = performance.now();
+  const needle = $("needle"), hint = $("hint");
+  if (!f) {
+    if (now - lastHeard > 1200) {
+      needle.classList.remove("live", "ok");
+      hint.className = "hint"; hint.textContent = "Listening… pluck one string";
+      document.querySelectorAll(".str.on").forEach(b => { if (locked < 0) b.classList.remove("on"); });
+    }
+    okSince = 0; return;
+  }
+  lastHeard = now;
+  const notes = TUNINGS[tuning];
+  const i = pickTarget(f);
+  let target, label;
+  if (i >= 0) { target = freqOf(midiOf(notes[i])); label = notes[i]; }
+  else { /* chromatic fallback */
+    const m = Math.round(69 + 12 * Math.log2(f / a4));
+    target = freqOf(m); label = NAMES[m % 12] + (Math.floor(m / 12) - 1);
+  }
+  const cents = 1200 * Math.log2(f / target);
+  const name = label.slice(0, -1), oct = label.slice(-1);
+  $("note").innerHTML = `${pretty(name)}<sub>${oct}</sub>`;
+  $("freq").textContent = f.toFixed(1) + " Hz";
+  $("cents").textContent = (cents > 0 ? "+" : "") + cents.toFixed(0) + "¢";
+  const pos = Math.max(-50, Math.min(50, cents));
+  needle.style.left = (50 + pos) + "%";
+  needle.classList.add("live");
+  const ok = Math.abs(cents) <= 5;
+  needle.classList.toggle("ok", ok);
+  if (Math.abs(cents) > 300) { hint.className = "hint flat"; hint.textContent = "Far off – check you're on the right string"; }
+  else if (ok) { hint.className = "hint ok"; hint.textContent = Math.abs(cents) <= 3 ? "In tune" : "Nearly there"; }
+  else if (cents < 0) { hint.className = "hint flat"; hint.textContent = cents < -20 ? "Flat – tighten the peg" : "Slightly flat – tighten a touch"; }
+  else { hint.className = "hint sharp"; hint.textContent = cents > 20 ? "Sharp – loosen the peg" : "Slightly sharp – loosen a touch"; }
+
+  document.querySelectorAll(".str").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
+  if (i >= 0 && Math.abs(cents) <= 3) {
+    okSince = okSince || now;
+    if (now - okSince > 500 && !done.has(i)) {
+      done.add(i);
+      document.querySelector(`.str[data-i="${i}"]`)?.classList.add("done");
+      try { navigator.vibrate?.(60); } catch {}
+    }
+  } else okSince = 0;
+}
+
+let lastRun = 0;
+function loop(t) {
+  raf = requestAnimationFrame(loop);
+  if (t - lastRun < 45) return; lastRun = t;
+  analyser.getFloatTimeDomainData(buf);
+  const r = yin(buf, ctx.sampleRate);
+  if (r.f && r.f > 60 && r.f < 1100) {
+    history.push(r.f); if (history.length > 5) history.shift();
+    show(median(history));
+  } else { history = []; show(0); }
+}
+
+async function start() {
+  $("err").classList.remove("show");
+  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+    return fail("Microphone access needs a secure page (https:// or localhost). Open this tuner from its GitHub Pages address, not as a local file or inside a sandboxed preview.");
+  }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  } catch (e) {
+    return fail(e.name === "NotAllowedError"
+      ? "Microphone permission was refused. Allow it in your browser's site settings and try again."
+      : "Couldn't open the microphone (" + e.name + "). This page may be running somewhere that blocks it.");
+  }
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  await ctx.resume();
+  const src = ctx.createMediaStreamSource(stream);
+  const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 55;
+  analyser = ctx.createAnalyser(); analyser.fftSize = 4096;
+  src.connect(hp); hp.connect(analyser);
+  buf = new Float32Array(analyser.fftSize);
+  running = true;
+  $("go").textContent = "Stop"; $("go").classList.add("stop");
+  $("status").innerHTML = "<b>Listening</b> · " + Math.round(ctx.sampleRate / 1000) + " kHz";
+  $("hint").textContent = "Listening… pluck one string";
+  try { wake = await navigator.wakeLock?.request("screen"); } catch {}
+  raf = requestAnimationFrame(loop);
+}
+let wake;
+function stop() {
+  cancelAnimationFrame(raf);
+  stream?.getTracks().forEach(t => t.stop());
+  ctx?.close(); running = false; history = [];
+  try { wake?.release(); } catch {}
+  $("go").textContent = "Start listening"; $("go").classList.remove("stop");
+  $("status").textContent = "Microphone off";
+  $("needle").classList.remove("live", "ok");
+  $("hint").className = "hint"; $("hint").textContent = "Tap start, then pluck one string";
+}
+function fail(msg) { $("err").textContent = msg; $("err").classList.add("show"); }
+$("go").addEventListener("click", () => running ? stop() : start());
+document.addEventListener("visibilitychange", () => { if (document.hidden && running) stop(); });
+
+/* expose detector for testing */
+window.__yin = yin;
+}
+</script>
+</body>
+</html>
