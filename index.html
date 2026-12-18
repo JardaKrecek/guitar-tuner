@@ -304,7 +304,8 @@ function meter(cents) {
 }
 
 /* strings + pegs */
-$("strs").innerHTML = POSTS.map(([x, y], i) => `<line class="str" data-i="${i}" x1="${NUT_X[i]}" y1="300" x2="${x}" y2="${y}" stroke-width="${GAUGE[i]}"${i < 3 ? ' style="stroke:#cdb27e"' : ""}/>`).join("");
+/* parallel along the fretboard, break over the nut, then fan out and wrap the inner side of each post */
+$("strs").innerHTML = POSTS.map(([x, y, side], i) => `<polyline class="str" data-i="${i}" fill="none" stroke-linejoin="round" points="${NUT_X[i]},300 ${NUT_X[i]},263 ${side === "l" ? x + 5 : x - 5},${y}" stroke-width="${GAUGE[i]}"${i < 3 ? ' style="stroke:#cdb27e"' : ""}/>`).join("");
 function drawPegs() {
   const notes = TUNINGS[tuning];
   $("pegs").innerHTML = notes.map((n, i) => {

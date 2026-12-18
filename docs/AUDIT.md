@@ -34,3 +34,6 @@ Delegating a small real-time signal-processing build to an AI, then checking its
 
 ## 2026-12-18: v3.1, realistic headstock outline
 **Feedback:** "looks expensive but not like a guitar head". **Change:** replaced the pointed arch with a classic 3+3 outline: narrow at the nut, curved shoulders, straight flared sides, a gently arched top and rounded corners. The tuner posts now follow the flared edges, with the low E post nearest the nut. This is an original outline, deliberately not the Gibson shape. Inlay scaled down, wordmark moved up. Detection logic unchanged.
+
+## 2026-12-18: v3.2, string geometry
+**Feedback (caught by Jarda, not by me):** the strings ran diagonally down the fretboard. **Fix:** each string now runs parallel along the fretboard, breaks over the nut and only fans out on the headstock, wrapping the inner side of its post. **Lesson:** my screenshot checks covered layout and errors, not whether the drawing was physically right. Domain review by someone who knows the real object matters.
