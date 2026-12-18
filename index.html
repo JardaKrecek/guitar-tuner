@@ -177,7 +177,7 @@ canvas{display:block;width:100%;height:44px;margin:4px 0 10px;opacity:.85}
   <div class="neck" id="neck">
     <svg viewBox="0 0 200 300" aria-hidden="true">
       <defs>
-        <path id="hs" d="M65 300 L65 262 C62 246 44 236 36 214 C30 196 28 170 28 140 C28 100 34 70 52 46 C68 26 88 14 100 6 C112 14 132 26 148 46 C166 70 172 100 172 140 C172 170 170 196 164 214 C156 236 138 246 135 262 L135 300 Z"/>
+        <path id="hs" d="M64 300 L64 264 C64 250 58 244 56 236 L26 36 C24 22 32 15 46 13 Q100 3 154 13 C168 15 176 22 174 36 L144 236 C142 244 136 250 136 264 L136 300 Z"/>
         <clipPath id="hsClip"><use href="#hs"/></clipPath>
         <linearGradient id="lacq" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d171a"/><stop offset=".45" stop-color="#0a0809"/><stop offset="1" stop-color="#16110f"/></linearGradient>
         <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
@@ -200,13 +200,13 @@ canvas{display:block;width:100%;height:44px;margin:4px 0 10px;opacity:.85}
       <use href="#hs" fill="none" stroke="#0a0809" stroke-width="4.6" clip-path="url(#hsClip)"/>
       <use href="#hs" fill="none" stroke="#e8dcc2" stroke-width="2.4" clip-path="url(#hsClip)"/>
       <!-- gold-leaf wordmark -->
-      <text x="100" y="74" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-weight="600" font-size="23" fill="url(#gold)" letter-spacing=".5">Studio</text>
-      <path d="M78 82 Q100 88 122 82" fill="none" stroke="url(#gold)" stroke-width=".8"/>
+      <text x="100" y="52" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-weight="600" font-size="23" fill="url(#gold)" letter-spacing=".5">Studio</text>
+      <path d="M78 60 Q100 66 122 60" fill="none" stroke="url(#gold)" stroke-width=".8"/>
       <!-- mother-of-pearl inlay: original tuning-fork motif -->
-      <g transform="translate(100 150)" stroke="#0a0809" stroke-width=".8">
+      <g transform="translate(100 146) scale(.9)" stroke="#0a0809" stroke-width=".8">
         <path d="M-15 -44 L-9 -44 L-9 -2 C-9 6 -5 10 0 10 C5 10 9 6 9 -2 L9 -44 L15 -44 L15 -2 C15 10 9 17 3 18.5 L3 44 C3 47 -3 47 -3 44 L-3 18.5 C-9 17 -15 10 -15 -2 Z" fill="url(#pearl)"/>
         <path d="M0 -62 L5 -55 L0 -48 L-5 -55 Z" fill="url(#pearl)"/>
-        <path d="M-22 -30 Q-27 -18 -22 -6 M22 -30 Q27 -18 22 -6 M-29 -34 Q-36 -18 -29 -2 M29 -34 Q36 -18 29 -2" fill="none" stroke="url(#gold)" stroke-width="1" opacity=".8"/>
+        <path d="M-22 -30 Q-27 -18 -22 -6 M22 -30 Q27 -18 22 -6" fill="none" stroke="url(#gold)" stroke-width="1" opacity=".8"/>
       </g>
       <!-- truss-rod plate -->
       <rect x="86" y="222" width="28" height="18" rx="9" fill="#0a0809" stroke="url(#gold)" stroke-width="1"/>
@@ -217,9 +217,7 @@ canvas{display:block;width:100%;height:44px;margin:4px 0 10px;opacity:.85}
       <rect x="67" y="290" width="66" height="2" fill="#c9c6bf"/>
       <rect x="64" y="259" width="72" height="8" rx="1" fill="url(#bone)"/>
       <!-- gold bushings and posts -->
-      <g>
-        <circle cx="48" cy="200" r="9.5" fill="url(#gold)" opacity=".9"/><circle cx="48" cy="200" r="6.5" fill="url(#post)" stroke="#5a3c10" stroke-width=".6"/><circle cx="48" cy="200" r="1.6" fill="#2a1a06"/><circle cx="48" cy="140" r="9.5" fill="url(#gold)" opacity=".9"/><circle cx="48" cy="140" r="6.5" fill="url(#post)" stroke="#5a3c10" stroke-width=".6"/><circle cx="48" cy="140" r="1.6" fill="#2a1a06"/><circle cx="48" cy="80" r="9.5" fill="url(#gold)" opacity=".9"/><circle cx="48" cy="80" r="6.5" fill="url(#post)" stroke="#5a3c10" stroke-width=".6"/><circle cx="48" cy="80" r="1.6" fill="#2a1a06"/><circle cx="152" cy="80" r="9.5" fill="url(#gold)" opacity=".9"/><circle cx="152" cy="80" r="6.5" fill="url(#post)" stroke="#5a3c10" stroke-width=".6"/><circle cx="152" cy="80" r="1.6" fill="#2a1a06"/><circle cx="152" cy="140" r="9.5" fill="url(#gold)" opacity=".9"/><circle cx="152" cy="140" r="6.5" fill="url(#post)" stroke="#5a3c10" stroke-width=".6"/><circle cx="152" cy="140" r="1.6" fill="#2a1a06"/><circle cx="152" cy="200" r="9.5" fill="url(#gold)" opacity=".9"/><circle cx="152" cy="200" r="6.5" fill="url(#post)" stroke="#5a3c10" stroke-width=".6"/><circle cx="152" cy="200" r="1.6" fill="#2a1a06"/>
-      </g>
+      <g><circle cx="64" cy="200" r="9.5" fill="url(#gold)" opacity=".9"/><circle cx="64" cy="200" r="6.5" fill="url(#post)" stroke="#5a3c10" stroke-width=".6"/><circle cx="64" cy="200" r="1.6" fill="#2a1a06"/><circle cx="55" cy="140" r="9.5" fill="url(#gold)" opacity=".9"/><circle cx="55" cy="140" r="6.5" fill="url(#post)" stroke="#5a3c10" stroke-width=".6"/><circle cx="55" cy="140" r="1.6" fill="#2a1a06"/><circle cx="46" cy="80" r="9.5" fill="url(#gold)" opacity=".9"/><circle cx="46" cy="80" r="6.5" fill="url(#post)" stroke="#5a3c10" stroke-width=".6"/><circle cx="46" cy="80" r="1.6" fill="#2a1a06"/><circle cx="154" cy="80" r="9.5" fill="url(#gold)" opacity=".9"/><circle cx="154" cy="80" r="6.5" fill="url(#post)" stroke="#5a3c10" stroke-width=".6"/><circle cx="154" cy="80" r="1.6" fill="#2a1a06"/><circle cx="145" cy="140" r="9.5" fill="url(#gold)" opacity=".9"/><circle cx="145" cy="140" r="6.5" fill="url(#post)" stroke="#5a3c10" stroke-width=".6"/><circle cx="145" cy="140" r="1.6" fill="#2a1a06"/><circle cx="136" cy="200" r="9.5" fill="url(#gold)" opacity=".9"/><circle cx="136" cy="200" r="6.5" fill="url(#post)" stroke="#5a3c10" stroke-width=".6"/><circle cx="136" cy="200" r="1.6" fill="#2a1a06"/></g>
       <g id="strs" stroke-linecap="round"></g>
     </svg>
     <div id="pegs"></div>
@@ -275,7 +273,7 @@ const NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 const $ = id => document.getElementById(id);
 const pretty = n => n.replace("#","♯");
 /* 3+3 headstock: index 0 = 6th string (low E) nearest the nut on the bass side */
-const POSTS = [[48,200,"l"],[48,140,"l"],[48,80,"l"],[152,80,"r"],[152,140,"r"],[152,200,"r"]];
+const POSTS = [[64,200,"l"],[55,140,"l"],[46,80,"l"],[154,80,"r"],[145,140,"r"],[136,200,"r"]];
 const NUT_X = [74,84.4,95,105,115.6,126];
 const GAUGE = [2.6,2.2,1.8,1.4,1.1,0.9];
 
