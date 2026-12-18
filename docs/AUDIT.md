@@ -26,3 +26,8 @@ Delegating a small real-time signal-processing build to an AI, then checking its
 **Visual check:** headless Chrome screenshot at 390×844 with simulated A2 −12¢ and D3 +1¢. No console errors. Google Fonts didn't load in the test sandbox, so the screenshot shows fallback fonts.
 **Lesson logged:** check access and permissions before planning steps outside the chat. Hit twice in v1 (repo creation, Pages API).
 **Performance risk to verify:** the beam animation, blur filter and scope redraw at about 22 fps could load older phones. They are switched off under reduced motion.
+
+## 2026-12-18: v3, luxury headstock
+**Request:** a premium, expensive-looking headstock modelled on Gibson's shape and lettering. **Declined as asked:** the Gibson headstock outline and logo are protected trademarks. **Delivered instead:** an original design using generic luxury-guitar craft cues: a carved arch with a pointed top, gloss black lacquer with a gloss sweep and a mahogany edge showing, cream/black multi-ply binding, a mother-of-pearl inlay, gold bushings and posts, pearl tuner buttons with gold rims, a bone nut, a bound fretboard, a gold-trimmed truss plate, and a gold-leaf "Studio" wordmark in Cormorant Garamond italic. Wound strings are bronze, plain strings nickel.
+**Self-correction:** the first inlay (nested almond shapes) could be read ambiguously at a glance. Replaced it with an original tuning-fork motif with sound waves, which also fits the app.
+**Detection logic unchanged.**

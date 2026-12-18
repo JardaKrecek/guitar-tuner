@@ -8,7 +8,7 @@
 <meta name="description" content="Studio guitar tuner with a rock-stage look: listens to the microphone, detects which string you played and shows how many cents sharp or flat you are on an LED meter and headstock.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@1,600&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* Rock stage at night: black tolex, hot red stage light, warm white spot, green = in tune. One palette in both themes. */
 :root{color-scheme:dark;--bg:#0a0a0c;--panel:#141417;--panel2:#1c1c20;--line:#2e2e34;--ink:#f3f1ee;--mute:#9a979f;--red:#ff2d2d;--hot:#ff6a3d;--ok:#2bff88;--beam:255,45,45}
@@ -159,7 +159,7 @@ canvas{display:block;width:100%;height:44px;margin:4px 0 10px;opacity:.85}
 .peg{position:absolute;transform:translateY(-50%);width:29%;min-height:52px;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;border:1px solid #34343b;background:linear-gradient(180deg,#2a2a30,#141417);box-shadow:0 6px 16px -6px #000,inset 0 1px 0 #ffffff1a;cursor:pointer;transition:border-color .15s,box-shadow .15s}
 .peg.l{left:0;flex-direction:row-reverse;text-align:right}
 .peg.r{right:0}
-.knob{flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f2f2f2,#9b9ba3 45%,#4a4a52 80%);box-shadow:0 0 0 2px #0a0a0c,0 2px 6px #000;position:relative}
+.knob{flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffaf0,#ecdfe4 35%,#cfe3dd 60%,#b8ab95 90%);box-shadow:0 0 0 2px #c8973f,0 0 0 3px #3a2608,0 3px 8px #000;position:relative}
 .peg.done .knob::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
 .pl{display:flex;flex-direction:column;line-height:1.05;flex:1}
 .pl b{font:400 24px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:.03em}
@@ -168,25 +168,59 @@ canvas{display:block;width:100%;height:44px;margin:4px 0 10px;opacity:.85}
 .peg.on.ok{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok),0 0 22px -4px var(--ok)}
 .peg.lock{background:linear-gradient(180deg,#3a1818,#1a0d0d)}
 .peg:focus-visible,.go:focus-visible,select:focus-visible,.mini:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
-.str{stroke:#b9b4aa;transition:stroke .15s,filter .15s}
-.str.on{stroke:var(--red);filter:drop-shadow(0 0 4px #ff2d2d)}
-.str.on.ok{stroke:var(--ok);filter:drop-shadow(0 0 4px #2bff88)}
+.str{stroke:#d9d6d0;transition:stroke .15s,filter .15s}
+.str.on{stroke:var(--red)!important;filter:drop-shadow(0 0 4px #ff2d2d)}
+.str.on.ok{stroke:var(--ok)!important;filter:drop-shadow(0 0 4px #2bff88)}
 .mode{font-size:13px;color:var(--mute);text-align:center;min-height:20px}
 </style>
 <section>
   <div class="neck" id="neck">
     <svg viewBox="0 0 200 300" aria-hidden="true">
       <defs>
-        <linearGradient id="wood" x1="0" x2="1"><stop offset="0" stop-color="#1b0f0b"/><stop offset=".5" stop-color="#2b1912"/><stop offset="1" stop-color="#160c09"/></linearGradient>
-        <linearGradient id="fb" x1="0" x2="1"><stop offset="0" stop-color="#0f0a08"/><stop offset="1" stop-color="#1d1410"/></linearGradient>
+        <path id="hs" d="M65 300 L65 262 C62 246 44 236 36 214 C30 196 28 170 28 140 C28 100 34 70 52 46 C68 26 88 14 100 6 C112 14 132 26 148 46 C166 70 172 100 172 140 C172 170 170 196 164 214 C156 236 138 246 135 262 L135 300 Z"/>
+        <clipPath id="hsClip"><use href="#hs"/></clipPath>
+        <linearGradient id="lacq" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d171a"/><stop offset=".45" stop-color="#0a0809"/><stop offset="1" stop-color="#16110f"/></linearGradient>
+        <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c1"/><stop offset=".35" stop-color="#e2b65c"/><stop offset=".7" stop-color="#a8792a"/><stop offset="1" stop-color="#f3d68c"/></linearGradient>
+        <radialGradient id="post" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff4cf"/><stop offset=".5" stop-color="#d8a94e"/><stop offset="1" stop-color="#6e4a14"/></radialGradient>
+        <linearGradient id="pearl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf4ea"/><stop offset=".25" stop-color="#cfe9e4"/><stop offset=".45" stop-color="#f6dbe6"/><stop offset=".65" stop-color="#e9f0d8"/><stop offset=".85" stop-color="#d6dcf3"/><stop offset="1" stop-color="#fff8ee"/></linearGradient>
+        <linearGradient id="fb" x1="0" x2="1"><stop offset="0" stop-color="#140c09"/><stop offset=".5" stop-color="#26170f"/><stop offset="1" stop-color="#120a08"/></linearGradient>
+        <linearGradient id="bone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#d9ccb0"/></linearGradient>
       </defs>
-      <path d="M65 300 L65 262 C60 240 34 226 30 200 L26 60 C25 28 62 8 100 14 C138 8 175 28 174 60 L170 200 C166 226 140 240 135 262 L135 300 Z" fill="url(#wood)" stroke="#000" stroke-width="2"/>
-      <path d="M34 196 L30 62 C30 36 62 20 100 24 C138 20 170 36 170 62 L166 196" fill="none" stroke="#ffffff12" stroke-width="1.5"/>
-      <rect x="65" y="268" width="70" height="32" fill="url(#fb)"/>
-      <rect x="64" y="259" width="72" height="8" rx="1" fill="#e9e1cf"/>
-      <g fill="#cfcfd6" stroke="#000" stroke-width="1"><circle cx="48" cy="200" r="7"/><circle cx="48" cy="140" r="7"/><circle cx="48" cy="80" r="7"/><circle cx="152" cy="80" r="7"/><circle cx="152" cy="140" r="7"/><circle cx="152" cy="200" r="7"/></g>
+      <!-- carved mahogany edge showing below the lacquered face -->
+      <use href="#hs" transform="translate(1.5 3)" fill="#3a1d10"/>
+      <use href="#hs" fill="url(#lacq)"/>
+      <!-- gloss sweep -->
+      <g clip-path="url(#hsClip)">
+        <polygon points="40,0 75,0 175,300 140,300" fill="url(#gloss)"/>
+        <polygon points="120,0 128,0 200,170 192,170" fill="url(#gloss)" opacity=".6"/>
+      </g>
+      <!-- multi-ply binding -->
+      <use href="#hs" fill="none" stroke="#e8dcc2" stroke-width="7" clip-path="url(#hsClip)"/>
+      <use href="#hs" fill="none" stroke="#0a0809" stroke-width="4.6" clip-path="url(#hsClip)"/>
+      <use href="#hs" fill="none" stroke="#e8dcc2" stroke-width="2.4" clip-path="url(#hsClip)"/>
+      <!-- gold-leaf wordmark -->
+      <text x="100" y="74" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-weight="600" font-size="23" fill="url(#gold)" letter-spacing=".5">Studio</text>
+      <path d="M78 82 Q100 88 122 82" fill="none" stroke="url(#gold)" stroke-width=".8"/>
+      <!-- mother-of-pearl inlay: original tuning-fork motif -->
+      <g transform="translate(100 150)" stroke="#0a0809" stroke-width=".8">
+        <path d="M-15 -44 L-9 -44 L-9 -2 C-9 6 -5 10 0 10 C5 10 9 6 9 -2 L9 -44 L15 -44 L15 -2 C15 10 9 17 3 18.5 L3 44 C3 47 -3 47 -3 44 L-3 18.5 C-9 17 -15 10 -15 -2 Z" fill="url(#pearl)"/>
+        <path d="M0 -62 L5 -55 L0 -48 L-5 -55 Z" fill="url(#pearl)"/>
+        <path d="M-22 -30 Q-27 -18 -22 -6 M22 -30 Q27 -18 22 -6 M-29 -34 Q-36 -18 -29 -2 M29 -34 Q36 -18 29 -2" fill="none" stroke="url(#gold)" stroke-width="1" opacity=".8"/>
+      </g>
+      <!-- truss-rod plate -->
+      <rect x="86" y="222" width="28" height="18" rx="9" fill="#0a0809" stroke="url(#gold)" stroke-width="1"/>
+      <circle cx="92" cy="231" r="1.4" fill="url(#gold)"/><circle cx="108" cy="231" r="1.4" fill="url(#gold)"/>
+      <!-- fretboard, binding, nut -->
+      <rect x="65" y="266" width="70" height="34" fill="url(#fb)"/>
+      <rect x="65" y="266" width="2" height="34" fill="#e8dcc2"/><rect x="133" y="266" width="2" height="34" fill="#e8dcc2"/>
+      <rect x="67" y="290" width="66" height="2" fill="#c9c6bf"/>
+      <rect x="64" y="259" width="72" height="8" rx="1" fill="url(#bone)"/>
+      <!-- gold bushings and posts -->
+      <g>
+        <circle cx="48" cy="200" r="9.5" fill="url(#gold)" opacity=".9"/><circle cx="48" cy="200" r="6.5" fill="url(#post)" stroke="#5a3c10" stroke-width=".6"/><circle cx="48" cy="200" r="1.6" fill="#2a1a06"/><circle cx="48" cy="140" r="9.5" fill="url(#gold)" opacity=".9"/><circle cx="48" cy="140" r="6.5" fill="url(#post)" stroke="#5a3c10" stroke-width=".6"/><circle cx="48" cy="140" r="1.6" fill="#2a1a06"/><circle cx="48" cy="80" r="9.5" fill="url(#gold)" opacity=".9"/><circle cx="48" cy="80" r="6.5" fill="url(#post)" stroke="#5a3c10" stroke-width=".6"/><circle cx="48" cy="80" r="1.6" fill="#2a1a06"/><circle cx="152" cy="80" r="9.5" fill="url(#gold)" opacity=".9"/><circle cx="152" cy="80" r="6.5" fill="url(#post)" stroke="#5a3c10" stroke-width=".6"/><circle cx="152" cy="80" r="1.6" fill="#2a1a06"/><circle cx="152" cy="140" r="9.5" fill="url(#gold)" opacity=".9"/><circle cx="152" cy="140" r="6.5" fill="url(#post)" stroke="#5a3c10" stroke-width=".6"/><circle cx="152" cy="140" r="1.6" fill="#2a1a06"/><circle cx="152" cy="200" r="9.5" fill="url(#gold)" opacity=".9"/><circle cx="152" cy="200" r="6.5" fill="url(#post)" stroke="#5a3c10" stroke-width=".6"/><circle cx="152" cy="200" r="1.6" fill="#2a1a06"/>
+      </g>
       <g id="strs" stroke-linecap="round"></g>
-      <g fill="#f3f1ee" opacity=".9" font-family="Bebas Neue, Impact, sans-serif" font-size="18" text-anchor="middle"><text x="100" y="62" letter-spacing="2">STUDIO</text></g>
     </svg>
     <div id="pegs"></div>
   </div>
@@ -272,7 +306,7 @@ function meter(cents) {
 }
 
 /* strings + pegs */
-$("strs").innerHTML = POSTS.map(([x, y], i) => `<line class="str" data-i="${i}" x1="${NUT_X[i]}" y1="300" x2="${x}" y2="${y}" stroke-width="${GAUGE[i]}"/>`).join("");
+$("strs").innerHTML = POSTS.map(([x, y], i) => `<line class="str" data-i="${i}" x1="${NUT_X[i]}" y1="300" x2="${x}" y2="${y}" stroke-width="${GAUGE[i]}"${i < 3 ? ' style="stroke:#cdb27e"' : ""}/>`).join("");
 function drawPegs() {
   const notes = TUNINGS[tuning];
   $("pegs").innerHTML = notes.map((n, i) => {
