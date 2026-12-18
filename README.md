@@ -12,6 +12,9 @@ A browser guitar tuner. It listens to the microphone, works out which string you
 - Six tunings (Standard, Drop D, Eb, Open G, DADGAD, Open D) and an adjustable A4 reference (415–466 Hz).
 - Runs entirely on your device, with no build step and no dependencies.
 
+## Look
+A rock-stage studio unit: stage-light background, rack display with LED meter and waveform scope, and a 3+3 headstock with peg buttons. The lights go green when you're in tune.
+
 ## How it works
 - Web Audio `getUserMedia`, with echo cancellation, noise suppression and AGC turned off.
 - A 55 Hz high-pass filter, then a 4096-sample analysis window, checked about every 45 ms.

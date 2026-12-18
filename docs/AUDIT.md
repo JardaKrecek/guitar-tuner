@@ -19,3 +19,10 @@ Delegating a small real-time signal-processing build to an AI, then checking its
 - [ ] Works on iPhone Safari over Pages
 
 **Prediction (made before testing):** _to fill in_
+
+## 2026-12-18: v2, rock-stage studio restyle
+**Change:** visual only. Added a stage-lighting background (inline SVG lighting rig, swaying beams, amp stacks, film grain), a rack-unit display with screws, a 41-segment LED meter (2.5 cents a segment), a live waveform scope, and a 3+3 headstock whose tuning pegs are the string buttons. The lights turn green when you're in tune. Fonts: Bebas Neue and Inter.
+**Detection logic unchanged.** The YIN function was re-run through the same synthetic test (worst error 0.10 cents this run vs 0.07 in v1; the difference is the random test noise). *Basis: synthetic only.*
+**Visual check:** headless Chrome screenshot at 390×844 with simulated A2 −12¢ and D3 +1¢. No console errors. Google Fonts didn't load in the test sandbox, so the screenshot shows fallback fonts.
+**Lesson logged:** check access and permissions before planning steps outside the chat. Hit twice in v1 (repo creation, Pages API).
+**Performance risk to verify:** the beam animation, blur filter and scope redraw at about 22 fps could load older phones. They are switched off under reduced motion.

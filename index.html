@@ -3,113 +3,227 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0a0c">
 <title>Guitar tuner</title>
-<meta name="description" content="Chromatic guitar tuner that listens to the microphone, detects which string you played and shows how many cents sharp or flat you are.">
+<meta name="description" content="Studio guitar tuner with a rock-stage look: listens to the microphone, detects which string you played and shows how many cents sharp or flat you are on an LED meter and headstock.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#111,#eceef1);--mute:light-dark(#6a6d73,#8b8f96);--line:light-dark(#c9cbcf,#2c2e33);--card:light-dark(#f6f6f7,#1d1f22);--acc:#ff4f00;--ok:#1f9d55}
+/* Rock stage at night: black tolex, hot red stage light, warm white spot, green = in tune. One palette in both themes. */
+:root{color-scheme:dark;--bg:#0a0a0c;--panel:#141417;--panel2:#1c1c20;--line:#2e2e34;--ink:#f3f1ee;--mute:#9a979f;--red:#ff2d2d;--hot:#ff6a3d;--ok:#2bff88;--beam:255,45,45}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh;background:transparent}
+body.intune{--beam:43,255,136}
 button,select{font:inherit;color:inherit}
+h1,.note,.big{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-main{max-width:760px;margin:0 auto;padding:20px 16px 40px}
-header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-h1{font-size:28px;line-height:1.05;margin:0;font-weight:700}
-.status{font-size:14px;color:var(--mute)}
-.status b{color:var(--ink);font-weight:500}
+.stage{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(120% 60% at 50% 110%,#1a0d0d 0%,transparent 60%),linear-gradient(#0a0a0c,#0d0b0d)}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.beams{transition:fill .4s}
+.beam{fill:url(#beamGrad);mix-blend-mode:screen;transform-origin:top center;animation:sway 9s ease-in-out infinite alternate}
+.beam:nth-child(2){animation-duration:11s;animation-delay:-3s}
+.beam:nth-child(3){animation-duration:13s;animation-delay:-6s}
+.beam:nth-child(4){animation-duration:10s;animation-delay:-2s}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+</style>
+<div class="stage" aria-hidden="true">
+<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMin slice">
+  <defs>
+    <linearGradient id="beamGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgb(var(--beam))" stop-opacity=".55"/>
+      <stop offset=".6" stop-color="rgb(var(--beam))" stop-opacity=".08"/>
+      <stop offset="1" stop-color="rgb(var(--beam))" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="spot" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff4e0" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#fff4e0" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grille" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="10" height="10" fill="#141215"/>
+      <path d="M0 5h10M5 0v10" stroke="#221e22" stroke-width="3"/>
+    </pattern>
+    <filter id="soft"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
+  <!-- truss -->
+  <rect x="0" y="28" width="1000" height="10" fill="#1d1d22"/>
+  <path d="M0 38 L40 28 L80 38 L120 28 L160 38 L200 28 L240 38 L280 28 L320 38 L360 28 L400 38 L440 28 L480 38 L520 28 L560 38 L600 28 L640 38 L680 28 L720 38 L760 28 L800 38 L840 28 L880 38 L920 28 L960 38 L1000 28" stroke="#2a2a30" stroke-width="2" fill="none"/>
+  <!-- beams -->
+  <g class="beams" filter="url(#soft)">
+    <polygon class="beam" points="140,44 175,44 330,1000 -20,1000"/>
+    <polygon class="beam" points="380,44 410,44 560,1000 240,1000"/>
+    <polygon class="beam" points="600,44 630,44 760,1000 470,1000"/>
+    <polygon class="beam" points="840,44 875,44 1040,1000 690,1000"/>
+  </g>
+  <polygon points="485,44 515,44 700,900 300,900" fill="url(#spot)" filter="url(#soft)"/>
+  <!-- lamps -->
+  <g fill="#0e0e11" stroke="#34343b" stroke-width="2">
+    <rect x="140" y="34" width="36" height="22" rx="4"/><rect x="378" y="34" width="34" height="22" rx="4"/>
+    <rect x="482" y="34" width="36" height="22" rx="4"/><rect x="598" y="34" width="34" height="22" rx="4"/>
+    <rect x="838" y="34" width="36" height="22" rx="4"/>
+  </g>
+  <!-- amp stacks -->
+  <g opacity=".75">
+    <rect x="-40" y="700" width="230" height="300" rx="8" fill="#0f0e10" stroke="#2a272b" stroke-width="3"/>
+    <rect x="-24" y="716" width="198" height="268" rx="4" fill="url(#grille)"/>
+    <rect x="-40" y="640" width="230" height="56" rx="6" fill="#121114" stroke="#2a272b" stroke-width="3"/>
+    <g fill="#3a3740">
+      <circle cx="20" cy="668" r="7"/><circle cx="50" cy="668" r="7"/><circle cx="80" cy="668" r="7"/><circle cx="110" cy="668" r="7"/><circle cx="140" cy="668" r="7"/>
+    </g>
+    <rect x="810" y="700" width="230" height="300" rx="8" fill="#0f0e10" stroke="#2a272b" stroke-width="3"/>
+    <rect x="826" y="716" width="198" height="268" rx="4" fill="url(#grille)"/>
+    <rect x="810" y="640" width="230" height="56" rx="6" fill="#121114" stroke="#2a272b" stroke-width="3"/>
+    <g fill="#3a3740">
+      <circle cx="860" cy="668" r="7"/><circle cx="890" cy="668" r="7"/><circle cx="920" cy="668" r="7"/><circle cx="950" cy="668" r="7"/><circle cx="980" cy="668" r="7"/>
+    </g>
+  </g>
+</svg>
+</div>
+<div class="grain" aria-hidden="true"></div>
+
+<style>
+main{max-width:620px;margin:0 auto;padding:70px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:30px;height:34px;flex:none}
+h1{font-size:34px;line-height:1;margin:0;letter-spacing:.02em}
+.status{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.led{width:10px;height:10px;border-radius:50%;background:#3a1414;box-shadow:inset 0 1px 2px #000}
+.led.on{background:var(--red);box-shadow:0 0 10px var(--red),0 0 2px #fff inset}
 </style>
 <main>
-<header>
-  <h1>Guitar tuner</h1>
-  <div class="status" id="status">Microphone off</div>
-</header>
+<div class="top">
+  <div class="brand">
+    <svg viewBox="0 0 30 34" aria-hidden="true"><path d="M15 33C8 26 1 18 1 9 1 4 7 1 15 1s14 3 14 8c0 9-7 17-14 24z" fill="#ff2d2d"/><path d="M8 9h14M10 14h10" stroke="#0a0a0c" stroke-width="2" stroke-linecap="round"/></svg>
+    <h1>Guitar tuner</h1>
+  </div>
+  <div class="status"><span class="led" id="led"></span><span id="status">Standby</span></div>
+</div>
 
 <style>
-.readout{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;margin:28px 0 8px}
-.note{font-size:clamp(84px,24vw,148px);line-height:.9;font-weight:700;text-align:center;letter-spacing:-.03em}
-.note sub{font-size:.28em;font-weight:500;color:var(--mute);vertical-align:baseline;letter-spacing:0}
-.side{font-size:15px;color:var(--mute)}
-.side.r{text-align:right}
-.side strong{display:block;font-size:26px;color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
-.hint{text-align:center;font-size:18px;font-weight:500;min-height:28px;margin:6px 0 18px}
+.unit{position:relative;border-radius:16px;padding:16px;background:linear-gradient(180deg,#1b1b1f,#101013);border:1px solid #2c2c33;box-shadow:0 30px 60px -20px #000,0 0 0 1px #000,inset 0 1px 0 #ffffff14}
+.screw{position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#77757c,#2a292d);box-shadow:inset 0 0 0 1px #000}
+.screw::after{content:"";position:absolute;left:2px;right:2px;top:4px;height:2px;background:#151417;transform:rotate(35deg)}
+.s1{top:8px;left:8px}.s2{top:8px;right:8px}.s3{bottom:8px;left:8px}.s4{bottom:8px;right:8px}
+.screen{position:relative;border-radius:10px;background:radial-gradient(120% 90% at 50% 0%,#1a0f10,#070708 70%);border:1px solid #000;box-shadow:inset 0 2px 18px #000;padding:14px 14px 16px;overflow:hidden}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 3px)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+.stat{font-size:12px;color:var(--mute)}
+.stat.r{text-align:right}
+.stat b{display:block;white-space:nowrap;font:400 clamp(22px,6.5vw,30px)/1 "Bebas Neue",Impact,sans-serif;color:var(--ink);letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.note{font-size:clamp(110px,34vw,170px);line-height:.85;text-align:center;color:#3a2a2c;transition:color .15s,text-shadow .15s;padding-top:6px}
+.note sub{font-size:.3em;vertical-align:baseline;color:inherit;opacity:.7}
+.note.live{color:var(--red);text-shadow:0 0 24px #ff2d2d88,0 0 2px #fff6}
+.note.ok{color:var(--ok);text-shadow:0 0 26px #2bff8888,0 0 2px #fff6}
+canvas{display:block;width:100%;height:44px;margin:4px 0 10px;opacity:.85}
+.meter{display:grid;grid-template-columns:repeat(41,minmax(0,1fr));gap:2px;height:40px;align-items:end}
+.seg{height:60%;border-radius:2px;background:#2a1616;transition:background .08s,box-shadow .08s}
+.seg.c{height:100%;background:#123322}
+.seg.m{height:80%}
+.seg.lit{background:var(--red);box-shadow:0 0 10px var(--red)}
+.seg.c.lit,.seg.g.lit{background:var(--ok);box-shadow:0 0 12px var(--ok)}
+.seg.g{background:#123322}
+.seg.dim{background:#6b1f1f}
+.scale{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:6px;font-variant-numeric:tabular-nums}
+.hint{text-align:center;font:400 26px/1.1 "Bebas Neue",Impact,sans-serif;letter-spacing:.04em;margin:14px 0 2px;min-height:29px;color:var(--mute)}
 .hint.ok{color:var(--ok)}
-.hint.flat,.hint.sharp{color:var(--acc)}
-.scale{position:relative;height:96px;border-top:2px solid var(--ink);margin:0 4px}
-.tick{position:absolute;top:0;width:1px;background:var(--ink);transform:translateX(-50%)}
-.tick span{position:absolute;top:30px;left:50%;transform:translateX(-50%);font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
-.zone{position:absolute;top:0;height:22px;left:47%;width:6%;background:color-mix(in srgb,var(--ok) 25%,transparent)}
-.needle{position:absolute;top:-14px;left:50%;width:4px;height:58px;margin-left:-2px;background:var(--acc);border-radius:2px;transition:left .12s linear,background .2s;opacity:.25}
-.needle.live{opacity:1}
-.needle.ok{background:var(--ok)}
-.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin:-28px 0 0}
+.hint.flat,.hint.sharp{color:var(--hot)}
+.dirs{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:2px}
 </style>
-<section aria-live="polite">
-  <div class="readout">
-    <div class="side">Heard<strong id="freq">– Hz</strong></div>
-    <div class="note" id="note">–</div>
-    <div class="side r">Off by<strong id="cents">–</strong></div>
-  </div>
-  <div class="hint" id="hint">Tap start, then pluck one string</div>
-  <div class="scale" id="scale">
-    <div class="zone"></div>
-    <div class="needle" id="needle"></div>
-  </div>
-  <div class="ends"><span>Flat – tighten</span><span>Sharp – loosen</span></div>
-</section>
-
-<style>
-.strings{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:34px 0 10px}
-.str{min-height:64px;border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 2px;position:relative}
-.str b{font-size:22px;font-weight:700;line-height:1}
-.str small{font-size:12px;color:var(--mute)}
-.str.on{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
-.str.done::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--ok)}
-.str:focus-visible,.go:focus-visible,select:focus-visible,.mini:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.mode{font-size:14px;color:var(--mute);text-align:center;min-height:22px}
-.go{display:block;width:100%;min-height:56px;margin:18px 0 8px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-size:18px;font-weight:500;cursor:pointer}
-.go.stop{background:transparent;color:var(--ink);border:2px solid var(--ink)}
-</style>
-<section>
-  <div class="strings" id="strings"></div>
-  <div class="mode" id="mode">Auto: detects the string you pluck. Tap a string to lock onto it.</div>
-  <button class="go" id="go" type="button">Start listening</button>
-</section>
-
-<style>
-.settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
-.settings label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
-select{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 10px}
-.ref{display:flex;align-items:center;gap:8px}
-.ref output{flex:1;text-align:center;font-size:18px;font-weight:500;font-variant-numeric:tabular-nums}
-.mini{width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:20px;cursor:pointer}
-.err{display:none;margin-top:18px;padding:14px;border-left:4px solid var(--acc);background:var(--card);font-size:15px}
-.err.show{display:block}
-.foot{margin-top:24px;font-size:13px;color:var(--mute)}
-@media(max-width:420px){.settings{grid-template-columns:1fr}}
-</style>
-<section>
-  <div class="settings">
-    <div>
-      <label for="tuning">Tuning</label>
-      <select id="tuning"></select>
+<section class="unit" aria-live="polite">
+  <i class="screw s1"></i><i class="screw s2"></i><i class="screw s3"></i><i class="screw s4"></i>
+  <div class="screen">
+    <div class="row">
+      <div class="stat">Heard<b id="freq">—</b></div>
+      <div class="note" id="note">–</div>
+      <div class="stat r">Cents<b id="cents">—</b></div>
     </div>
-    <div>
-      <label>Reference pitch A4</label>
-      <div class="ref">
-        <button class="mini" id="refDn" type="button" aria-label="Lower reference">−</button>
-        <output id="ref">440 Hz</output>
-        <button class="mini" id="refUp" type="button" aria-label="Raise reference">+</button>
-      </div>
+    <canvas id="wave" aria-hidden="true"></canvas>
+    <div class="meter" id="meter" aria-hidden="true"></div>
+    <div class="scale"><span>−50</span><span>−25</span><span>0</span><span>+25</span><span>+50</span></div>
+    <div class="dirs"><span>◀ Flat: tighten</span><span>Sharp: loosen ▶</span></div>
+    <div class="hint" id="hint">Hit start, then pluck a string</div>
+  </div>
+</section>
+
+<style>
+.neck{position:relative;width:100%;max-width:460px;aspect-ratio:1.2;margin:26px auto 6px}
+.neck svg{position:absolute;left:22.5%;width:55%;height:100%}
+.peg{position:absolute;transform:translateY(-50%);width:29%;min-height:52px;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;border:1px solid #34343b;background:linear-gradient(180deg,#2a2a30,#141417);box-shadow:0 6px 16px -6px #000,inset 0 1px 0 #ffffff1a;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.peg.l{left:0;flex-direction:row-reverse;text-align:right}
+.peg.r{right:0}
+.knob{flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f2f2f2,#9b9ba3 45%,#4a4a52 80%);box-shadow:0 0 0 2px #0a0a0c,0 2px 6px #000;position:relative}
+.peg.done .knob::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.pl{display:flex;flex-direction:column;line-height:1.05;flex:1}
+.pl b{font:400 24px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:.03em}
+.pl small{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+.peg.on{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 0 22px -4px var(--red)}
+.peg.on.ok{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok),0 0 22px -4px var(--ok)}
+.peg.lock{background:linear-gradient(180deg,#3a1818,#1a0d0d)}
+.peg:focus-visible,.go:focus-visible,select:focus-visible,.mini:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.str{stroke:#b9b4aa;transition:stroke .15s,filter .15s}
+.str.on{stroke:var(--red);filter:drop-shadow(0 0 4px #ff2d2d)}
+.str.on.ok{stroke:var(--ok);filter:drop-shadow(0 0 4px #2bff88)}
+.mode{font-size:13px;color:var(--mute);text-align:center;min-height:20px}
+</style>
+<section>
+  <div class="neck" id="neck">
+    <svg viewBox="0 0 200 300" aria-hidden="true">
+      <defs>
+        <linearGradient id="wood" x1="0" x2="1"><stop offset="0" stop-color="#1b0f0b"/><stop offset=".5" stop-color="#2b1912"/><stop offset="1" stop-color="#160c09"/></linearGradient>
+        <linearGradient id="fb" x1="0" x2="1"><stop offset="0" stop-color="#0f0a08"/><stop offset="1" stop-color="#1d1410"/></linearGradient>
+      </defs>
+      <path d="M65 300 L65 262 C60 240 34 226 30 200 L26 60 C25 28 62 8 100 14 C138 8 175 28 174 60 L170 200 C166 226 140 240 135 262 L135 300 Z" fill="url(#wood)" stroke="#000" stroke-width="2"/>
+      <path d="M34 196 L30 62 C30 36 62 20 100 24 C138 20 170 36 170 62 L166 196" fill="none" stroke="#ffffff12" stroke-width="1.5"/>
+      <rect x="65" y="268" width="70" height="32" fill="url(#fb)"/>
+      <rect x="64" y="259" width="72" height="8" rx="1" fill="#e9e1cf"/>
+      <g fill="#cfcfd6" stroke="#000" stroke-width="1"><circle cx="48" cy="200" r="7"/><circle cx="48" cy="140" r="7"/><circle cx="48" cy="80" r="7"/><circle cx="152" cy="80" r="7"/><circle cx="152" cy="140" r="7"/><circle cx="152" cy="200" r="7"/></g>
+      <g id="strs" stroke-linecap="round"></g>
+      <g fill="#f3f1ee" opacity=".9" font-family="Bebas Neue, Impact, sans-serif" font-size="18" text-anchor="middle"><text x="100" y="62" letter-spacing="2">STUDIO</text></g>
+    </svg>
+    <div id="pegs"></div>
+  </div>
+  <div class="mode" id="mode"></div>
+</section>
+
+<style>
+.go{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:62px;margin:18px 0 6px;border:0;border-radius:14px;cursor:pointer;background:linear-gradient(180deg,#ff3b3b,#c41414);color:#fff;font:400 28px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:.06em;box-shadow:0 14px 30px -10px #ff2d2d99,inset 0 1px 0 #ffffff55,inset 0 -3px 0 #00000040}
+.go svg{width:22px;height:22px}
+.go.stop{background:linear-gradient(180deg,#24242a,#141417);box-shadow:0 0 0 1px #3a3a42,inset 0 1px 0 #ffffff18}
+.go:active{transform:translateY(1px)}
+</style>
+<section>
+  <button class="go" id="go" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 2v10"/><path d="M5.6 6.6a9 9 0 1 0 12.8 0"/></svg><span id="goTxt">Start listening</span></button>
+</section>
+
+<style>
+.rack{margin-top:16px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;padding:14px;border-radius:14px;background:linear-gradient(180deg,#17171b,#0f0f12);border:1px solid #2a2a31}
+.rack label{display:block;font-size:12px;color:var(--mute);margin-bottom:6px}
+select{width:100%;min-height:46px;font-size:16px;border:1px solid #34343b;border-radius:10px;background:#0b0b0d;padding:0 10px}
+.ref{display:flex;align-items:center;gap:6px}
+.ref output{flex:1;text-align:center;font:400 26px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.mini{width:46px;height:46px;flex:none;border:1px solid #34343b;border-radius:10px;background:#0b0b0d;font-size:22px;cursor:pointer}
+.err{display:none;margin-top:14px;padding:14px;border-left:4px solid var(--red);background:#1a0d0d;font-size:15px;border-radius:0 10px 10px 0}
+.err.show{display:block}
+.foot{margin-top:18px;font-size:12px;color:var(--mute);text-align:center}
+@media(max-width:440px){.rack{grid-template-columns:1fr}.peg{gap:6px;padding:6px 8px}.knob{width:24px;height:24px}.pl b{font-size:21px}}
+</style>
+<section>
+  <div class="rack">
+    <div><label for="tuning">Tuning</label><select id="tuning"></select></div>
+    <div><label>Reference A4</label>
+      <div class="ref"><button class="mini" id="refDn" type="button" aria-label="Lower reference">−</button><output id="ref">440 Hz</output><button class="mini" id="refUp" type="button" aria-label="Raise reference">+</button></div>
     </div>
   </div>
   <div class="err" id="err"></div>
-  <p class="foot">Green zone is ±5 cents; hold within ±3 cents for half a second and the string gets a green dot. Works best close to the guitar in a quiet room. Audio is processed on your device only.</p>
+  <p class="foot">Green = within ±3 cents for half a second. Tap a peg to lock onto that string. Audio stays on your device.</p>
 </section>
 </main>
 
@@ -124,57 +238,83 @@ const TUNINGS = {
   "Open D (D A D F# A D)": ["D2","A2","D3","F#3","A3","D4"]
 };
 const NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
-const FLATS = {"C#":"D♭","D#":"E♭","F#":"F♯","G#":"A♭","A#":"B♭"};
 const $ = id => document.getElementById(id);
 const pretty = n => n.replace("#","♯");
+/* 3+3 headstock: index 0 = 6th string (low E) nearest the nut on the bass side */
+const POSTS = [[48,200,"l"],[48,140,"l"],[48,80,"l"],[152,80,"r"],[152,140,"r"],[152,200,"r"]];
+const NUT_X = [74,84.4,95,105,115.6,126];
+const GAUGE = [2.6,2.2,1.8,1.4,1.1,0.9];
 
 let a4 = 440, tuning = Object.keys(TUNINGS)[0], locked = -1;
-let ctx, analyser, stream, buf, raf, running = false;
-let history = [], okSince = 0, lastHeard = 0;
+let ctx, analyser, stream, buf, raf, running = false, wake;
+let history = [], okSince = 0, lastHeard = 0, current = -1;
 const done = new Set();
 
 try { const s = JSON.parse(localStorage.getItem("tuner") || "{}");
   if (s.a4 >= 415 && s.a4 <= 466) a4 = s.a4;
   if (TUNINGS[s.tuning]) tuning = s.tuning; } catch {}
 const save = () => { try { localStorage.setItem("tuner", JSON.stringify({a4, tuning})); } catch {} };
-
 const midiOf = n => { const m = n.match(/^([A-G]#?)(\d)$/); return NAMES.indexOf(m[1]) + 12 * (+m[2] + 1); };
 const freqOf = midi => a4 * 2 ** ((midi - 69) / 12);
 
-/* scale ticks */
-const scale = $("scale");
-[-50,-40,-30,-20,-10,0,10,20,30,40,50].forEach(c => {
-  const t = document.createElement("div");
-  t.className = "tick";
-  t.style.left = (50 + c) + "%";
-  t.style.height = c === 0 ? "26px" : c % 50 === 0 ? "20px" : "12px";
-  if (c % 25 === 0 || c % 10 === 0 && Math.abs(c) !== 10 && Math.abs(c) !== 30) t.innerHTML = `<span>${c > 0 ? "+" + c : c}</span>`;
-  scale.appendChild(t);
-});
-
-/* tuning select + strings */
-$("tuning").innerHTML = Object.keys(TUNINGS).map(k => `<option${k === tuning ? " selected" : ""}>${k}</option>`).join("");
-function drawStrings() {
-  const notes = TUNINGS[tuning];
-  $("strings").innerHTML = notes.map((n, i) => {
-    const name = n.slice(0, -1);
-    return `<button class="str${locked === i ? " on" : ""}${done.has(i) ? " done" : ""}" type="button" data-i="${i}" aria-pressed="${locked === i}" aria-label="String ${6 - i}, ${name}">
-      <b>${pretty(name)}</b><small>${freqOf(midiOf(n)).toFixed(1)}</small></button>`;
-  }).join("");
-  $("mode").textContent = locked < 0
-    ? "Auto: detects the string you pluck. Tap a string to lock onto it."
-    : `Locked to string ${6 - locked} (${pretty(notes[locked])}). Tap it again for auto.`;
+/* LED meter: 41 segments, 2.5 cents each */
+$("meter").innerHTML = Array.from({length:41}, (_, k) => {
+  const c = (k - 20) * 2.5;
+  return `<i class="seg${k === 20 ? " c" : Math.abs(c) <= 5 ? " g" : ""}${k % 10 === 0 ? " m" : ""}"></i>`;
+}).join("");
+const segs = [...document.querySelectorAll(".seg")];
+function meter(cents) {
+  const k = cents == null ? -1 : Math.round(Math.max(-50, Math.min(50, cents)) / 2.5) + 20;
+  segs.forEach((s, j) => {
+    s.classList.toggle("lit", j === k);
+    s.classList.toggle("dim", k >= 0 && Math.abs(j - k) === 1 && !s.classList.contains("g") && !s.classList.contains("c"));
+  });
 }
-$("strings").addEventListener("click", e => {
-  const b = e.target.closest(".str"); if (!b) return;
-  const i = +b.dataset.i; locked = locked === i ? -1 : i; drawStrings();
+
+/* strings + pegs */
+$("strs").innerHTML = POSTS.map(([x, y], i) => `<line class="str" data-i="${i}" x1="${NUT_X[i]}" y1="300" x2="${x}" y2="${y}" stroke-width="${GAUGE[i]}"/>`).join("");
+function drawPegs() {
+  const notes = TUNINGS[tuning];
+  $("pegs").innerHTML = notes.map((n, i) => {
+    const [, y, side] = POSTS[i], name = n.slice(0, -1);
+    return `<button class="peg ${side}${locked === i ? " lock" : ""}${done.has(i) ? " done" : ""}" style="top:${(y / 300 * 100).toFixed(1)}%" type="button" data-i="${i}" aria-pressed="${locked === i}" aria-label="String ${6 - i}, ${name}${locked === i ? ", locked" : ""}">
+      <span class="knob"></span><span class="pl"><b>${pretty(name)}<small> ${6 - i}</small></b><small>${freqOf(midiOf(n)).toFixed(1)} Hz</small></span></button>`;
+  }).join("");
+  $("mode").textContent = locked < 0 ? "Auto: detects the string you pluck" : `Locked to string ${6 - locked} (${pretty(notes[locked])}). Tap again for auto.`;
+  highlight(current, false);
+}
+function highlight(i, ok) {
+  document.querySelectorAll(".peg").forEach(b => { const on = +b.dataset.i === i; b.classList.toggle("on", on); b.classList.toggle("ok", on && ok); });
+  document.querySelectorAll(".str").forEach(s => { const on = +s.dataset.i === i; s.classList.toggle("on", on); s.classList.toggle("ok", on && ok); });
+}
+$("pegs").addEventListener("click", e => {
+  const b = e.target.closest(".peg"); if (!b) return;
+  const i = +b.dataset.i; locked = locked === i ? -1 : i; drawPegs();
 });
-$("tuning").addEventListener("change", e => { tuning = e.target.value; locked = -1; done.clear(); save(); drawStrings(); });
-const setRef = d => { a4 = Math.min(466, Math.max(415, a4 + d)); $("ref").textContent = a4 + " Hz"; done.clear(); save(); drawStrings(); };
+$("tuning").innerHTML = Object.keys(TUNINGS).map(k => `<option${k === tuning ? " selected" : ""}>${k}</option>`).join("");
+$("tuning").addEventListener("change", e => { tuning = e.target.value; locked = -1; done.clear(); save(); drawPegs(); });
+const setRef = d => { a4 = Math.min(466, Math.max(415, a4 + d)); $("ref").textContent = a4 + " Hz"; done.clear(); save(); drawPegs(); };
 $("refDn").addEventListener("click", () => setRef(-1));
 $("refUp").addEventListener("click", () => setRef(1));
 $("ref").textContent = a4 + " Hz";
-drawStrings();
+drawPegs();
+
+/* waveform scope */
+const cv = $("wave"), g = cv.getContext("2d");
+function sizeCanvas() { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d; }
+const ro = new ResizeObserver(sizeCanvas); ro.observe(cv);
+function scope(x, color) {
+  const w = cv.width, h = cv.height; g.clearRect(0, 0, w, h);
+  g.strokeStyle = "#ffffff14"; g.lineWidth = 1; g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
+  if (!x) return;
+  let start = 0; for (let i = 1; i < x.length / 2; i++) if (x[i - 1] < 0 && x[i] >= 0) { start = i; break; }
+  const n = Math.min(1600, x.length - start); let peak = 0.02;
+  for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(x[start + i]));
+  g.strokeStyle = color; g.lineWidth = 2 * (devicePixelRatio || 1); g.shadowColor = color; g.shadowBlur = 8; g.beginPath();
+  for (let p = 0; p < w; p += 2) { const v = x[start + Math.floor(p / w * n)] / peak; const y = h / 2 - v * h * 0.42; p ? g.lineTo(p, y) : g.moveTo(p, y); }
+  g.stroke(); g.shadowBlur = 0;
+}
+scope(null);
 
 /* YIN pitch detection */
 function yin(x, sr) {
@@ -199,61 +339,48 @@ function yin(x, sr) {
   const shift = (a - 2 * b + c) ? (a - c) / (2 * (a - 2 * b + c)) : 0;
   return { f: sr / (tau + shift), rms, conf: 1 - b };
 }
-
 const median = arr => { const s = [...arr].sort((p, q) => p - q); return s[s.length >> 1]; };
 
 function pickTarget(f) {
-  const notes = TUNINGS[tuning];
   if (locked >= 0) return locked;
+  const notes = TUNINGS[tuning];
   let best = 0, bestAbs = Infinity;
-  notes.forEach((n, i) => {
-    const c = Math.abs(1200 * Math.log2(f / freqOf(midiOf(n))));
-    if (c < bestAbs) { bestAbs = c; best = i; }
-  });
+  notes.forEach((n, i) => { const c = Math.abs(1200 * Math.log2(f / freqOf(midiOf(n)))); if (c < bestAbs) { bestAbs = c; best = i; } });
   return bestAbs < 400 ? best : -1;
 }
 
 function show(f) {
-  const now = performance.now();
-  const needle = $("needle"), hint = $("hint");
+  const now = performance.now(), hint = $("hint"), note = $("note");
   if (!f) {
     if (now - lastHeard > 1200) {
-      needle.classList.remove("live", "ok");
-      hint.className = "hint"; hint.textContent = "Listening… pluck one string";
-      document.querySelectorAll(".str.on").forEach(b => { if (locked < 0) b.classList.remove("on"); });
+      note.className = "note"; meter(null); current = -1; highlight(-1);
+      document.body.classList.remove("intune");
+      hint.className = "hint"; hint.textContent = running ? "Listening… pluck a string" : "Hit start, then pluck a string";
     }
     okSince = 0; return;
   }
   lastHeard = now;
-  const notes = TUNINGS[tuning];
-  const i = pickTarget(f);
+  const notes = TUNINGS[tuning], i = pickTarget(f);
   let target, label;
   if (i >= 0) { target = freqOf(midiOf(notes[i])); label = notes[i]; }
-  else { /* chromatic fallback */
-    const m = Math.round(69 + 12 * Math.log2(f / a4));
-    target = freqOf(m); label = NAMES[m % 12] + (Math.floor(m / 12) - 1);
-  }
-  const cents = 1200 * Math.log2(f / target);
-  const name = label.slice(0, -1), oct = label.slice(-1);
-  $("note").innerHTML = `${pretty(name)}<sub>${oct}</sub>`;
+  else { const m = Math.round(69 + 12 * Math.log2(f / a4)); target = freqOf(m); label = NAMES[m % 12] + (Math.floor(m / 12) - 1); }
+  const cents = 1200 * Math.log2(f / target), abs = Math.abs(cents);
+  const ok = abs <= 3, near = abs <= 5;
+  note.innerHTML = `${pretty(label.slice(0, -1))}<sub>${label.slice(-1)}</sub>`;
+  note.className = "note live" + (near ? " ok" : "");
   $("freq").textContent = f.toFixed(1) + " Hz";
-  $("cents").textContent = (cents > 0 ? "+" : "") + cents.toFixed(0) + "¢";
-  const pos = Math.max(-50, Math.min(50, cents));
-  needle.style.left = (50 + pos) + "%";
-  needle.classList.add("live");
-  const ok = Math.abs(cents) <= 5;
-  needle.classList.toggle("ok", ok);
-  if (Math.abs(cents) > 300) { hint.className = "hint flat"; hint.textContent = "Far off – check you're on the right string"; }
-  else if (ok) { hint.className = "hint ok"; hint.textContent = Math.abs(cents) <= 3 ? "In tune" : "Nearly there"; }
-  else if (cents < 0) { hint.className = "hint flat"; hint.textContent = cents < -20 ? "Flat – tighten the peg" : "Slightly flat – tighten a touch"; }
-  else { hint.className = "hint sharp"; hint.textContent = cents > 20 ? "Sharp – loosen the peg" : "Slightly sharp – loosen a touch"; }
-
-  document.querySelectorAll(".str").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
-  if (i >= 0 && Math.abs(cents) <= 3) {
+  $("cents").textContent = (cents > 0 ? "+" : "") + cents.toFixed(0);
+  meter(cents); current = i; highlight(i, near);
+  document.body.classList.toggle("intune", ok);
+  if (abs > 300) { hint.className = "hint flat"; hint.textContent = "Way off: check the string"; }
+  else if (ok) { hint.className = "hint ok"; hint.textContent = "In tune"; }
+  else if (near) { hint.className = "hint ok"; hint.textContent = "Nearly there"; }
+  else if (cents < 0) { hint.className = "hint flat"; hint.textContent = cents < -20 ? "Flat: tighten" : "Flat: tighten a touch"; }
+  else { hint.className = "hint sharp"; hint.textContent = cents > 20 ? "Sharp: loosen" : "Sharp: loosen a touch"; }
+  if (i >= 0 && ok) {
     okSince = okSince || now;
     if (now - okSince > 500 && !done.has(i)) {
-      done.add(i);
-      document.querySelector(`.str[data-i="${i}"]`)?.classList.add("done");
+      done.add(i); document.querySelector(`.peg[data-i="${i}"]`)?.classList.add("done");
       try { navigator.vibrate?.(60); } catch {}
     }
   } else okSince = 0;
@@ -265,17 +392,16 @@ function loop(t) {
   if (t - lastRun < 45) return; lastRun = t;
   analyser.getFloatTimeDomainData(buf);
   const r = yin(buf, ctx.sampleRate);
-  if (r.f && r.f > 60 && r.f < 1100) {
-    history.push(r.f); if (history.length > 5) history.shift();
-    show(median(history));
-  } else { history = []; show(0); }
+  const valid = r.f && r.f > 60 && r.f < 1100;
+  scope(r.rms > 0.004 ? buf : null, document.body.classList.contains("intune") ? "#2bff88" : "#ff2d2d");
+  if (valid) { history.push(r.f); if (history.length > 5) history.shift(); show(median(history)); }
+  else { history = []; show(0); }
 }
 
 async function start() {
   $("err").classList.remove("show");
-  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-    return fail("Microphone access needs a secure page (https:// or localhost). Open this tuner from its GitHub Pages address, not as a local file or inside a sandboxed preview.");
-  }
+  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia)
+    return fail("Microphone access needs a secure page (https:// or localhost). Open the tuner from its GitHub Pages address, not as a local file or inside a sandboxed preview.");
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
   } catch (e) {
@@ -291,29 +417,28 @@ async function start() {
   src.connect(hp); hp.connect(analyser);
   buf = new Float32Array(analyser.fftSize);
   running = true;
-  $("go").textContent = "Stop"; $("go").classList.add("stop");
-  $("status").innerHTML = "<b>Listening</b> · " + Math.round(ctx.sampleRate / 1000) + " kHz";
-  $("hint").textContent = "Listening… pluck one string";
+  $("goTxt").textContent = "Stop"; $("go").classList.add("stop");
+  $("led").classList.add("on");
+  $("status").textContent = "Live · " + Math.round(ctx.sampleRate / 1000) + " kHz";
+  $("hint").textContent = "Listening… pluck a string";
   try { wake = await navigator.wakeLock?.request("screen"); } catch {}
   raf = requestAnimationFrame(loop);
 }
-let wake;
 function stop() {
   cancelAnimationFrame(raf);
   stream?.getTracks().forEach(t => t.stop());
   ctx?.close(); running = false; history = [];
   try { wake?.release(); } catch {}
-  $("go").textContent = "Start listening"; $("go").classList.remove("stop");
-  $("status").textContent = "Microphone off";
-  $("needle").classList.remove("live", "ok");
-  $("hint").className = "hint"; $("hint").textContent = "Tap start, then pluck one string";
+  $("goTxt").textContent = "Start listening"; $("go").classList.remove("stop");
+  $("led").classList.remove("on"); $("status").textContent = "Standby";
+  lastHeard = 0; show(0); scope(null);
 }
 function fail(msg) { $("err").textContent = msg; $("err").classList.add("show"); }
 $("go").addEventListener("click", () => running ? stop() : start());
 document.addEventListener("visibilitychange", () => { if (document.hidden && running) stop(); });
 
-/* expose detector for testing */
-window.__yin = yin;
+/* test hooks */
+window.__yin = yin; window.__show = show; window.__meter = meter;
 }
 </script>
 </body>
